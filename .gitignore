@@ -38,3 +38,4 @@ desktop.ini
 .terraform/
 .terraform.lock.hcl
 staterotate-hashes.json
+generated.env
