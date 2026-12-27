@@ -1,0 +1,55 @@
+{
+  "name": "staterotate",
+  "version": "1.0.0",
+  "description": "Lists every secret in a Terraform or OpenTofu state file, always masked, as a rotation checklist. Zero dependencies, no network.",
+  "type": "module",
+  "bin": {
+    "staterotate": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UjwalAKrishna/staterotate.git"
+  },
+  "homepage": "https://staterotate.pages.dev",
+  "bugs": {
+    "url": "https://github.com/UjwalAKrishna/staterotate/issues"
+  },
+  "license": "MIT",
+  "author": "Ujwal A Krishna",
+  "keywords": [
+    "terraform",
+    "opentofu",
+    "tfstate",
+    "terraform-state",
+    "secrets",
+    "secret-rotation",
+    "credentials",
+    "incident-response",
+    "security",
+    "devsecops",
+    "iac",
+    "infrastructure-as-code",
+    "checklist",
+    "cli"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
