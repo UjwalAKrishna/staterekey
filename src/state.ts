@@ -61,7 +61,7 @@ export function parseState(text: string): State {
   }
   if ("encrypted_data" in root) {
     throw new InputError(
-      "This state is encrypted by OpenTofu. Run `tofu state pull | staterotate -` where the key is configured.",
+      "This state is encrypted by OpenTofu. Run `tofu state pull | staterekey -` where the key is configured.",
     );
   }
   if ("planned_values" in root || "resource_changes" in root) {

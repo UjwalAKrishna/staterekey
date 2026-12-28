@@ -55,7 +55,7 @@ export function parseHashes(text: string): HashEntry[] {
     !Array.isArray(root.entries)
   ) {
     throw new InputError(
-      "The --compare file was not written by `staterotate --save-hashes`.",
+      "The --compare file was not written by `staterekey --save-hashes`.",
     );
   }
   return root.entries.map((entry) => {

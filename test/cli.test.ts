@@ -181,12 +181,12 @@ test("explains inputs it cannot read", async () => {
 test("shows help and version, and rejects bad usage", async () => {
   const { version } = JSON.parse(await readFile(repo("package.json"), "utf8"));
   assert.equal((await runCli(["--version"])).stdout, `${version}\n`);
-  assert.match((await runCli(["-h"])).stdout, /^Usage: staterotate/);
+  assert.match((await runCli(["-h"])).stdout, /^Usage: staterekey/);
   for (const args of [["--nope"], ["a", "b"], ["--compare"]]) {
     const { code, stdout, stderr } = await runCli(args);
     assert.equal(code, 2);
     assert.equal(stdout, "");
-    assert.match(stderr, /staterotate --help/);
+    assert.match(stderr, /staterekey --help/);
   }
 });
 

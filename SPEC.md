@@ -1,9 +1,9 @@
-# staterotate: product specification
+# staterekey: product specification
 
 ## 1. Problem and scope
 Terraform and OpenTofu keep the attribute values of everything they manage in state, in plain text by default. When
 a state file or its backend may have been read by someone else, the question is "which credentials do I now have to
-rotate, and how". `staterotate` reads one state and answers that with a checklist: every sensitive value by resource
+rotate, and how". `staterekey` reads one state and answers that with a checklist: every sensitive value by resource
 and attribute, always masked, with a rotation note per resource type.
 
 In scope: read one state (file or stdin), Markdown checklist, `--json`, rotation notes from official documentation,
@@ -29,7 +29,7 @@ TypeScript compiled with `tsc` to ESM. Node `>=22`. No runtime dependencies. Dev
 `@types/node`, `@biomejs/biome`. Tests use `node:test` on the TypeScript sources.
 
 ## 4. CLI contract
-`staterotate [state] [flags]`. `state` is a file, or `-` for stdin. Default: `terraform.tfstate` in the current directory.
+`staterekey [state] [flags]`. `state` is a file, or `-` for stdin. Default: `terraform.tfstate` in the current directory.
 
 | Flag | Meaning |
 | :-- | :-- |
@@ -96,5 +96,5 @@ input. Fixtures are written by hand from the version 4 format as read in the Ter
 applies a small configuration (random, tls, null, local providers) with OpenTofu and Terraform and checks the result.
 
 ## 7. Release channel
-npm (`npx staterotate`) through `release.yml` on a `v*` tag, plus a GitHub Release. Website: Cloudflare Pages project
-`staterotate`, static, no build step.
+npm (`npx staterekey`) through `release.yml` on a `v*` tag, plus a GitHub Release. Website: Cloudflare Pages project
+`staterekey`, static, no build step.

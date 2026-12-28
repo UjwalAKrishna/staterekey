@@ -67,9 +67,9 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/pack"
           npm pack --pack-destination "$RUNNER_TEMP/pack"
-          npm install --global "$RUNNER_TEMP"/pack/staterotate-*.tgz
-          staterotate --version
-          staterotate - < examples/terraform.tfstate | grep "10 secrets"
+          npm install --global "$RUNNER_TEMP"/pack/staterekey-*.tgz
+          staterekey --version
+          staterekey - < examples/terraform.tfstate | grep "10 secrets"
 
   # Checks the tool against states written by the real programs, not by hand.
   real-state:

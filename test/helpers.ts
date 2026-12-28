@@ -45,7 +45,7 @@ export function runCli(
 }
 
 export async function tempDir(t: TestContext): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "staterotate-"));
+  const dir = await mkdtemp(join(tmpdir(), "staterekey-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   return dir;
 }
