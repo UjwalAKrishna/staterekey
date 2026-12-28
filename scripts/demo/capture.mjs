@@ -66,7 +66,7 @@ await writeDemoData(fromRepo('website/demo-data.json'), {
     },
     {
       title: 'Read how to rotate them',
-      caption: 'Each resource type has a note taken from the official documentation it links to.',
+      caption: '31 resource types have a note taken from the official documentation it links to.',
       hold: 6000,
       steps: [command(`staterekey ${BEFORE} | grep -A 5 "## .aws_iam" | fold -s -w 92`), output(fold(`${section.trimEnd()}\n`))],
     },
