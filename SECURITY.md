@@ -18,5 +18,6 @@ Any output that contains a secret value, or something a value can be rebuilt fro
 
 ## Known limits
 
+- The report shows which entries hold the same value. It says nothing about the value, but someone who knows it from one place learns the others. Treat the report as internal.
 - A resource address can contain a `for_each` key. If the key contains a secret that staterekey detected, it is replaced. If the secret was not detected, the key is printed.
 - Resource names, output names and top-level attribute names come from code and provider schemas and are always printed.
