@@ -5,28 +5,28 @@
   "url": "https://staterekey.pages.dev",
   "accent": "#ff8078",
   "og": {
-    "command": "staterekey terraform.tfstate | grep marked",
-    "text": "- [ ] `aws_db_instance.orders` \u001b[36m`password`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values)\n- [ ] `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `random_password.orders` \u001b[36m`result`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `output.orders_password` \u001b[31m`********`\u001b[0m (marked sensitive in state)\n"
+    "command": "staterekey terraform.tfstate | grep -A 8 \"## Same\"",
+    "text": "\u001b[1m## Same value in several places\u001b[0m\n\nEach item is one value. Rotate it where it is issued, then update every place below it.\n\n- [ ] One value in 4 places \u001b[31m`********`\u001b[0m\n  - `aws_db_instance.orders` \u001b[36m`password`\u001b[0m (marked sensitive in state)\n  - `aws_ecs_task_definition.api` \u001b[36m`container_definitions[0].environment[2].value`\u001b[0m (guess from the content)\n  - `random_password.orders` \u001b[36m`result`\u001b[0m (marked sensitive in state)\n  - `output.orders_password` (marked sensitive in state)\n"
   },
   "scenes": [
     {
-      "title": "List the secrets",
-      "caption": "These are the values the state marks as sensitive. The report shows where they are, never what they are.",
+      "title": "One value, every place",
+      "caption": "The same password sits in four entries. It is one task, with every place that needs the new value.",
       "hold": 6000,
       "steps": [
         {
           "type": "command",
-          "text": "staterekey terraform.tfstate | grep marked"
+          "text": "staterekey terraform.tfstate | grep -A 8 \"## Same\""
         },
         {
           "type": "output",
-          "text": "- [ ] `aws_db_instance.orders` \u001b[36m`password`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values)\n- [ ] `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `random_password.orders` \u001b[36m`result`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `output.orders_password` \u001b[31m`********`\u001b[0m (marked sensitive in state)\n"
+          "text": "\u001b[1m## Same value in several places\u001b[0m\n\nEach item is one value. Rotate it where it is issued, then update every place below it.\n\n- [ ] One value in 4 places \u001b[31m`********`\u001b[0m\n  - `aws_db_instance.orders` \u001b[36m`password`\u001b[0m (marked sensitive in state)\n  - `aws_ecs_task_definition.api` \u001b[36m`container_definitions[0].environment[2].value`\u001b[0m (guess from the content)\n  - `random_password.orders` \u001b[36m`result`\u001b[0m (marked sensitive in state)\n  - `output.orders_password` (marked sensitive in state)\n"
         }
       ]
     },
     {
       "title": "Read how to rotate them",
-      "caption": "31 resource types have a note taken from the official documentation it links to.",
+      "caption": "75 resource types have a note taken from the official documentation it links to.",
       "hold": 6000,
       "steps": [
         {
@@ -56,16 +56,16 @@
     },
     {
       "title": "Check the rotation",
-      "caption": "Changed values are ticked. The Kubernetes secret is unchanged, so --check exits 1.",
+      "caption": "A value is ticked when every place changed. The Kubernetes secret is unchanged, so --check exits 1.",
       "hold": 6500,
       "steps": [
         {
           "type": "command",
-          "text": "staterekey after-rotation.tfstate --compare before.json --check | grep marked"
+          "text": "staterekey after-rotation.tfstate --compare before.json --check | grep \"^- .*[*]\" | grep -v guess"
         },
         {
           "type": "output",
-          "text": "- \u001b[32m[x]\u001b[0m `aws_db_instance.orders` \u001b[36m`password`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values, \u001b[33munchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `random_password.orders` \u001b[36m`result`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `output.orders_password` \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n"
+          "text": "- \u001b[32m[x]\u001b[0m One value in 4 places \u001b[31m`********`\u001b[0m\n- \u001b[32m[x]\u001b[0m `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values, \u001b[33munchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n"
         }
       ]
     },
@@ -80,7 +80,7 @@
         },
         {
           "type": "output",
-          "text": "{\n  \"secrets\": 10,\n  \"resources\": 6,\n  \"outputs\": 1,\n  \"guesses\": 3\n}\n"
+          "text": "{\n  \"secrets\": 10,\n  \"items\": 7,\n  \"resources\": 6,\n  \"outputs\": 1,\n  \"guesses\": 3\n}\n"
         },
         {
           "type": "pause",
