@@ -100,7 +100,7 @@ group is ticked when every place in it has changed.
 ```
 `secrets` lists every entry, copies included. `items` is the number of checklist items. Each element of `shared` is one
 value: `{ "places": [{ "address", "attribute", "match" }] }`, where `match` is `whole` or `part`.
-`note` types without documentation we opened are absent from `notes`. With `--compare`, each secret has `change` and
+`notes` covers the 75 types in `src/catalog.ts`. Types without documentation we opened are absent from `notes`. With `--compare`, each secret has `change` and
 the report has `gone`.
 
 ## 5. Layout

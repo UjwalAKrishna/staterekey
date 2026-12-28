@@ -183,7 +183,7 @@ npx staterekey terraform.tfstate --json | jq -r '.secrets[] | "\(.address) \(.at
 
 ## Rotation notes
 
-There are notes for 31 resource types from AWS, Azure, Google Cloud, Kubernetes, GitHub, Cloudflare, Datadog, DigitalOcean, HCP Terraform, PostgreSQL, and the `random` and `tls` providers. Each one was written from the official page it links to. Every other type says "No rotation note". The list is in [src/catalog.ts](src/catalog.ts).
+There are notes for 75 resource types from AWS, Azure, Google Cloud, Kubernetes, GitHub, GitLab, Cloudflare, Datadog, DigitalOcean, Linode, HCP Terraform, Vault, Grafana, Okta, PostgreSQL, and the `random` and `tls` providers. Each one was written from the official page it links to. Every other type says "No rotation note". The list is in [src/catalog.ts](src/catalog.ts).
 
 ## Safety
 

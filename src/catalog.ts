@@ -260,6 +260,403 @@ const ENTRIES: Entry[] = [
     ],
     note: REPLACE,
   },
+  // Provider documentation and linked pages for the entries from here on were opened on 2026-12-28.
+  {
+    types: ["aws_elasticache_user"],
+    attributes: ["passwords", "authentication_mode.passwords"],
+    note: {
+      text: "A user can have two passwords. Use `aws elasticache modify-user` to set the old and a new one, move clients, then set only the new one. Connections that are already open are kept.",
+      url: "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Clusters.RBAC.html",
+    },
+  },
+  {
+    types: ["aws_memorydb_user"],
+    attributes: ["authentication_mode.passwords"],
+    note: {
+      text: "A user can have two passwords. Use `aws memorydb update-user` to set the old and a new one, move clients, then set only the new one. Connections that are already open are kept.",
+      url: "https://docs.aws.amazon.com/memorydb/latest/devguide/clusters.acls.html",
+    },
+  },
+  {
+    types: ["aws_mq_broker"],
+    attributes: [
+      "user.password",
+      "ldap_server_metadata.service_account_password",
+    ],
+    note: {
+      text: "For an ActiveMQ user, edit the user on the broker's page and type a new password. It applies only after the next maintenance window or a reboot of the broker. An LDAP service account password is a copy: rotate it in the directory.",
+      url: "https://docs.aws.amazon.com/amazon-mq/latest/developer-guide/edit-existing-user-console.html",
+    },
+  },
+  {
+    types: ["aws_opensearch_domain"],
+    attributes: [
+      "advanced_security_options.master_user_options.master_user_password",
+    ],
+    note: {
+      text: "Choose Actions, Edit security configuration, Create master user. With the internal user database this creates a new master user, so use it to delete the old one.",
+      url: "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html",
+    },
+  },
+  {
+    types: ["aws_directory_service_directory"],
+    attributes: ["password"],
+    note: {
+      text: "For AWS Managed Microsoft AD and Simple AD, reset the user's password with ResetUserPassword.",
+      url: "https://docs.aws.amazon.com/directoryservice/latest/devguide/API_ResetUserPassword.html",
+    },
+  },
+  {
+    types: ["aws_cognito_user_pool_client"],
+    attributes: ["client_secret"],
+    note: {
+      text: "An app client can have two secrets. Add a second one with AddUserPoolClientSecret, move the app to it, then remove the old one with DeleteUserPoolClientSecret.",
+      url: "https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html",
+    },
+  },
+  {
+    types: ["aws_api_gateway_api_key"],
+    attributes: ["value"],
+    note: {
+      text: "The value of an existing key cannot be changed. Create a new key, associate it with the usage plan and move clients to it, then remove the old key.",
+      url: "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-setup-api-keys.html",
+    },
+  },
+  {
+    types: ["aws_appsync_api_key"],
+    attributes: ["key"],
+    note: {
+      text: "Add a new API key in the settings of the API, move clients to it, then delete the old key.",
+      url: "https://docs.aws.amazon.com/appsync/latest/devguide/security-authz.html",
+    },
+  },
+  {
+    types: ["aws_dms_endpoint"],
+    attributes: ["password"],
+    note: {
+      text: "This is a copy. Change the password in the endpoint's database, then set it here with ModifyEndpoint.",
+      url: "https://docs.aws.amazon.com/dms/latest/APIReference/API_ModifyEndpoint.html",
+    },
+  },
+  {
+    types: ["azurerm_redis_cache"],
+    attributes: [
+      "primary_access_key",
+      "secondary_access_key",
+      "primary_connection_string",
+      "secondary_connection_string",
+    ],
+    note: {
+      text: "Regenerate each key with `az redis regenerate-keys --key-type Primary` or `Secondary`. The connection strings contain the keys.",
+      url: "https://learn.microsoft.com/en-us/cli/azure/redis",
+    },
+  },
+  {
+    types: ["azurerm_cosmosdb_account"],
+    attributes: [
+      "primary_key",
+      "secondary_key",
+      "primary_readonly_key",
+      "secondary_readonly_key",
+      "primary_sql_connection_string",
+      "secondary_sql_connection_string",
+      "primary_readonly_sql_connection_string",
+      "secondary_readonly_sql_connection_string",
+      "primary_mongodb_connection_string",
+      "secondary_mongodb_connection_string",
+      "primary_readonly_mongodb_connection_string",
+      "secondary_readonly_mongodb_connection_string",
+    ],
+    note: {
+      text: "Regenerate the key that clients do not use, check that it works, move clients to it, then regenerate the other one. Regenerating can take from a minute to several hours.",
+      url: "https://learn.microsoft.com/en-us/azure/cosmos-db/how-to-rotate-keys",
+    },
+  },
+  {
+    types: ["azurerm_servicebus_namespace"],
+    attributes: [
+      "default_primary_key",
+      "default_secondary_key",
+      "default_primary_connection_string",
+      "default_secondary_connection_string",
+    ],
+    note: {
+      text: "Regenerate both keys of the RootManageSharedAccessKey policy (`az servicebus namespace authorization-rule keys renew`). Tokens signed with an old key become invalid, but open connections last until their token expires.",
+      url: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-sas",
+    },
+  },
+  {
+    types: ["azurerm_servicebus_namespace_authorization_rule"],
+    attributes: [
+      "primary_key",
+      "secondary_key",
+      "primary_connection_string",
+      "secondary_connection_string",
+    ],
+    note: {
+      text: "Regenerate both keys of the policy (`az servicebus namespace authorization-rule keys renew`). Tokens signed with an old key become invalid, but open connections last until their token expires.",
+      url: "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-sas",
+    },
+  },
+  {
+    types: ["azurerm_eventhub_namespace"],
+    attributes: [
+      "default_primary_key",
+      "default_secondary_key",
+      "default_primary_connection_string",
+      "default_secondary_connection_string",
+    ],
+    note: {
+      text: "Regenerate each key of the RootManageSharedAccessKey policy with `az eventhubs namespace authorization-rule keys renew --key PrimaryKey` or `SecondaryKey`.",
+      url: "https://learn.microsoft.com/en-us/cli/azure/eventhubs/namespace/authorization-rule/keys",
+    },
+  },
+  {
+    types: ["azurerm_cognitive_account"],
+    attributes: ["primary_access_key", "secondary_access_key"],
+    note: {
+      text: "Make sure clients use only key 1, regenerate key 2, move clients to key 2, then regenerate key 1. An old key stops working at once.",
+      url: "https://learn.microsoft.com/en-us/azure/ai-services/rotate-keys",
+    },
+  },
+  {
+    types: ["azurerm_search_service"],
+    attributes: ["primary_key", "secondary_key"],
+    note: {
+      text: "Move clients to the secondary admin key, regenerate the primary key, move clients back, then regenerate the secondary key.",
+      url: "https://learn.microsoft.com/en-us/azure/search/search-security-api-keys",
+    },
+  },
+  {
+    types: ["azurerm_mysql_flexible_server"],
+    attributes: ["administrator_password"],
+    note: {
+      text: "Set a new administrator password with `az mysql flexible-server update --admin-password`.",
+      url: "https://learn.microsoft.com/en-us/cli/azure/mysql/flexible-server",
+    },
+  },
+  {
+    types: ["azurerm_app_configuration"],
+    attributes: [
+      "primary_read_key.secret",
+      "primary_read_key.connection_string",
+      "secondary_read_key.secret",
+      "secondary_read_key.connection_string",
+      "primary_write_key.secret",
+      "primary_write_key.connection_string",
+      "secondary_write_key.secret",
+      "secondary_write_key.connection_string",
+    ],
+    note: {
+      text: "Regenerate each access key with `az appconfig credential regenerate`. There are separate read-only keys.",
+      url: "https://learn.microsoft.com/en-us/cli/azure/appconfig/credential",
+    },
+  },
+  {
+    types: ["azurerm_batch_account"],
+    attributes: ["primary_access_key", "secondary_access_key"],
+    note: {
+      text: "Renew each key with `az batch account keys renew --key-name Primary` or `Secondary`.",
+      url: "https://learn.microsoft.com/en-us/cli/azure/batch/account/keys",
+    },
+  },
+  {
+    types: ["azurerm_signalr_service"],
+    attributes: [
+      "primary_access_key",
+      "secondary_access_key",
+      "primary_connection_string",
+      "secondary_connection_string",
+    ],
+    note: {
+      text: "Clients can use one key while you regenerate the other under Keys in the portal. Then update every configuration with the new connection string.",
+      url: "https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-howto-key-rotation",
+    },
+  },
+  {
+    types: ["azurerm_maps_account"],
+    attributes: ["primary_access_key", "secondary_access_key"],
+    note: {
+      text: "Regenerate each key with `az maps account keys renew --key primary` or `secondary`. The old key stops working immediately.",
+      url: "https://learn.microsoft.com/en-us/cli/azure/maps/account/keys",
+    },
+  },
+  {
+    types: ["google_apikeys_key"],
+    attributes: ["key_string"],
+    note: {
+      text: "Use Rotate key on the key's page in the console, which creates a new key with the same restrictions. Update the applications, then delete the previous key.",
+      url: "https://docs.cloud.google.com/docs/authentication/api-keys",
+    },
+  },
+  {
+    types: ["google_redis_instance"],
+    attributes: ["auth_string"],
+    note: {
+      text: "Disable AUTH and enable it again (`gcloud redis instances update --no-enable-auth`, then `--enable-auth`). This generates a new AUTH string and interrupts clients. The instance needs no password in between.",
+      url: "https://docs.cloud.google.com/memorystore/docs/redis/manage-redis-auth",
+    },
+  },
+  {
+    types: ["google_storage_hmac_key"],
+    attributes: ["secret"],
+    note: {
+      text: "Create a new HMAC key and move clients to it, set the old key to inactive, then delete it. Only an inactive key can be deleted.",
+      url: "https://docs.cloud.google.com/storage/docs/authentication/managing-hmackeys",
+    },
+  },
+  {
+    types: ["github_actions_environment_secret"],
+    attributes: ["value", "plaintext_value"],
+    note: {
+      text: "This is a copy. Rotate the credential where it was issued, then set the secret again with `gh secret set --env`.",
+      url: "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets",
+    },
+  },
+  {
+    types: ["github_actions_organization_secret"],
+    attributes: ["value", "plaintext_value"],
+    note: {
+      text: "This is a copy. Rotate the credential where it was issued, then update the secret in the organization settings.",
+      url: "https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets",
+    },
+  },
+  {
+    types: ["github_dependabot_secret"],
+    attributes: ["value", "plaintext_value"],
+    note: {
+      text: "This is a copy. Rotate the credential where it was issued, then click Update next to the secret on the Dependabot secrets page.",
+      url: "https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/configure-access-to-private-registries",
+    },
+  },
+  {
+    types: ["github_organization_webhook"],
+    attributes: ["configuration.secret"],
+    note: {
+      text: "Edit the webhook, type a new random secret and update the receiver that checks the signature.",
+      url: "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries",
+    },
+  },
+  {
+    types: ["gitlab_project_access_token"],
+    attributes: ["token"],
+    note: {
+      text: "Select Rotate next to the token under Settings, Access tokens. The old token stops working immediately, so update its users right after.",
+      url: "https://docs.gitlab.com/user/project/settings/project_access_tokens/",
+    },
+  },
+  {
+    types: ["gitlab_group_access_token"],
+    attributes: ["token"],
+    note: {
+      text: "Select Rotate next to the token under Settings, Access tokens of the group. Tools that use the old token stop working until they have the new one.",
+      url: "https://docs.gitlab.com/user/group/settings/group_access_tokens/",
+    },
+  },
+  {
+    types: ["gitlab_personal_access_token"],
+    attributes: ["token"],
+    note: {
+      text: "Select Rotate next to the token. Tools that use the old token stop working until they have the new one.",
+      url: "https://docs.gitlab.com/user/profile/personal_access_tokens/",
+    },
+  },
+  {
+    types: ["gitlab_project_variable", "gitlab_group_variable"],
+    attributes: ["value"],
+    note: {
+      text: "This is a copy if it holds a credential. Rotate the credential where it was issued, then edit the variable under Settings, CI/CD, Variables.",
+      url: "https://docs.gitlab.com/ci/variables/",
+    },
+  },
+  {
+    types: ["cloudflare_turnstile_widget"],
+    attributes: ["secret"],
+    note: {
+      text: "Use Settings, Rotate Secret Key in the widget overview, then configure the website with the new key. Both keys are valid for two hours.",
+      url: "https://developers.cloudflare.com/turnstile/troubleshooting/rotate-secret-key/",
+    },
+  },
+  {
+    types: ["cloudflare_zero_trust_access_service_token"],
+    attributes: ["client_secret"],
+    note: {
+      text: "Use Rotate secret on the service token. The client ID stays the same. The old secret can stay valid for a grace period, but choose Revoke immediately if it was exposed.",
+      url: "https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/",
+    },
+  },
+  {
+    types: ["digitalocean_database_user"],
+    attributes: ["password"],
+    note: {
+      text: "Reset the user's password from the user's menu on the cluster. Services that use it break until they are updated.",
+      url: "https://docs.digitalocean.com/products/databases/postgresql/how-to/manage-users-and-databases/",
+    },
+  },
+  {
+    types: ["digitalocean_spaces_key"],
+    attributes: ["secret_key"],
+    note: {
+      text: "Use Regenerate key in the menu of the access key. The old secret stops working at once, so update applications right after.",
+      url: "https://docs.digitalocean.com/products/spaces/how-to/manage-access/",
+    },
+  },
+  {
+    types: ["vault_approle_auth_backend_role_secret_id"],
+    attributes: ["secret_id", "wrapping_token"],
+    note: {
+      text: "Generate a new SecretID for the role, move the application to it, then destroy the old one (`auth/approle/role/ROLE/secret-id/destroy`).",
+      url: "https://developer.hashicorp.com/vault/api-docs/auth/approle",
+    },
+  },
+  {
+    types: ["vault_token"],
+    attributes: ["client_token"],
+    note: {
+      text: "Create a new token, move clients to it, then revoke the old one. Its child tokens and the dynamic secrets generated with it are revoked too.",
+      url: "https://developer.hashicorp.com/vault/api-docs/auth/token",
+    },
+  },
+  {
+    types: ["tfe_organization_token"],
+    attributes: ["token"],
+    note: {
+      text: "Generate a new token under Organization settings, API Token. An organization has one valid token at a time.",
+      url: "https://developer.hashicorp.com/terraform/cloud-docs/users-teams-organizations/api-tokens",
+    },
+  },
+  {
+    types: ["tfe_agent_token"],
+    attributes: ["token"],
+    note: {
+      text: "Create a new token in the agent pool, start the agents with it, then revoke the old one. Agents that still use a revoked token exit, so let active runs finish first.",
+      url: "https://developer.hashicorp.com/terraform/cloud-docs/agents/agent-pools",
+    },
+  },
+  {
+    types: ["grafana_service_account_token"],
+    attributes: ["key"],
+    note: {
+      text: "A service account can have several tokens. Add a new one, move clients to it, then delete the old one.",
+      url: "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+    },
+  },
+  {
+    types: ["okta_app_oauth"],
+    attributes: ["client_secret"],
+    note: {
+      text: "Generate a second client secret for the app, move clients to it, then deactivate the old one. Both work until then.",
+      url: "https://developer.okta.com/docs/guides/client-secret-rotation-key/main/",
+    },
+  },
+  {
+    types: ["linode_token"],
+    attributes: ["token"],
+    note: {
+      text: "Create a new personal access token, move clients to it, then revoke the old one on the API Tokens page.",
+      url: "https://techdocs.akamai.com/cloud-computing/docs/manage-personal-access-tokens",
+    },
+  },
 ];
 
 const BY_TYPE = new Map(
