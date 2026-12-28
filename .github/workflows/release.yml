@@ -69,10 +69,10 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm config set //registry.npmjs.org/:_authToken "$NODE_AUTH_TOKEN"
-          npm publish "$RUNNER_TEMP"/pack/staterotate-*.tgz --provenance --access public
+          npm publish "$RUNNER_TEMP"/pack/staterekey-*.tgz --provenance --access public
       - name: Publish with trusted publishing
         if: env.HAS_NPM_TOKEN != 'true'
-        run: npm publish "$RUNNER_TEMP"/pack/staterotate-*.tgz --provenance --access public
+        run: npm publish "$RUNNER_TEMP"/pack/staterekey-*.tgz --provenance --access public
 
   github-release:
     needs: npm

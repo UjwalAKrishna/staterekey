@@ -1,10 +1,10 @@
 {
-  "name": "staterotate",
+  "name": "staterekey",
   "version": "1.0.0",
   "description": "Lists every secret in a Terraform or OpenTofu state file, always masked, as a rotation checklist. Zero dependencies, no network.",
   "type": "module",
   "bin": {
-    "staterotate": "dist/cli.js"
+    "staterekey": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -23,11 +23,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/UjwalAKrishna/staterotate.git"
+    "url": "git+https://github.com/UjwalAKrishna/staterekey.git"
   },
-  "homepage": "https://staterotate.pages.dev",
+  "homepage": "https://staterekey.pages.dev",
   "bugs": {
-    "url": "https://github.com/UjwalAKrishna/staterotate/issues"
+    "url": "https://github.com/UjwalAKrishna/staterekey/issues"
   },
   "license": "MIT",
   "author": "Ujwal A Krishna",

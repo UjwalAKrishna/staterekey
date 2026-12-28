@@ -1,4 +1,4 @@
-# staterotate
+# staterekey
 
 Lists every secret stored in a Terraform or OpenTofu state file, masked, as a rotation checklist.
 

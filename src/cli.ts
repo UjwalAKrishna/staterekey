@@ -8,7 +8,7 @@ import { decode, InputError, parseState } from "./state.ts";
 
 const DEFAULT_STATE = "terraform.tfstate";
 
-const HELP = `Usage: staterotate [state] [flags]
+const HELP = `Usage: staterekey [state] [flags]
 
 Lists every secret in a Terraform or OpenTofu state as a rotation checklist.
 Values are never printed. There is no network access.
@@ -26,8 +26,8 @@ Flags:
   -v, --version          Show the version
 
 Examples:
-  terraform state pull | staterotate -
-  staterotate terraform.tfstate > rotate.md
+  terraform state pull | staterekey -
+  staterekey terraform.tfstate > rotate.md
 
 Exit codes: 0 report printed, 1 secrets found with --check (with --compare:
 secrets that have not changed), 2 usage or input error
@@ -66,7 +66,7 @@ async function readInput(path: string): Promise<string> {
   if (path !== "-") return decode(await readNamedFile(path, "state"));
   if (process.stdin.isTTY) {
     throw new InputError(
-      "Nothing is piped to stdin. Try `terraform state pull | staterotate -`.",
+      "Nothing is piped to stdin. Try `terraform state pull | staterekey -`.",
     );
   }
   const chunks: Buffer[] = [];
@@ -82,7 +82,7 @@ async function readNamedFile(path: string, what: string): Promise<Buffer> {
     const code = errorCode(error);
     const hint =
       what === "state" && code === "ENOENT"
-        ? ` Pass a path, or pipe \`terraform state pull\` into \`staterotate -\`.`
+        ? ` Pass a path, or pipe \`terraform state pull\` into \`staterekey -\`.`
         : "";
     throw new InputError(`Cannot read the ${what} file (${code}).${hint}`);
   }
@@ -170,7 +170,7 @@ function describe(error: unknown): string {
 }
 
 process.stdout.on("error", (error: NodeJS.ErrnoException) => {
-  // `staterotate | head` closes the pipe early.
+  // `staterekey | head` closes the pipe early.
   if (error.code !== "EPIPE") throw error;
 });
 
@@ -179,7 +179,7 @@ try {
   process.exitCode = await run(process.argv.slice(2));
 } catch (error) {
   process.stderr.write(
-    `staterotate: ${describe(error)}\nRun "staterotate --help" for usage.\n`,
+    `staterekey: ${describe(error)}\nRun "staterekey --help" for usage.\n`,
   );
   process.exitCode = 2;
 }
