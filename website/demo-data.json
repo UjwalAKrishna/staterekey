@@ -1,0 +1,100 @@
+{
+  "product": "staterekey",
+  "tagline": "Every secret in your Terraform state, masked, as a rotation checklist.",
+  "install": "npx staterekey terraform.tfstate",
+  "url": "https://staterekey.pages.dev",
+  "accent": "#ff8078",
+  "og": {
+    "command": "staterekey terraform.tfstate | grep marked",
+    "text": "- [ ] `aws_db_instance.orders` \u001b[36m`password`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values)\n- [ ] `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `random_password.orders` \u001b[36m`result`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `output.orders_password` \u001b[31m`********`\u001b[0m (marked sensitive in state)\n"
+  },
+  "scenes": [
+    {
+      "title": "List the secrets",
+      "caption": "These are the values the state marks as sensitive. The report shows where they are, never what they are.",
+      "hold": 6000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "staterekey terraform.tfstate | grep marked"
+        },
+        {
+          "type": "output",
+          "text": "- [ ] `aws_db_instance.orders` \u001b[36m`password`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values)\n- [ ] `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `random_password.orders` \u001b[36m`result`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `output.orders_password` \u001b[31m`********`\u001b[0m (marked sensitive in state)\n"
+        }
+      ]
+    },
+    {
+      "title": "Read how to rotate them",
+      "caption": "Each resource type has a note taken from the official documentation it links to.",
+      "hold": 6000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "staterekey terraform.tfstate | grep -A 5 \"## .aws_iam\" | fold -s -w 92"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[1m## `aws_iam_access_key`\u001b[0m\n\nCreate a second access key while the first is active, move every client to it, deactivate \nthe first key, then delete it. An SES SMTP password derived from the key changes with it. \n[Docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html)\n\n- [ ] `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n- [ ] `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state)\n"
+        }
+      ]
+    },
+    {
+      "title": "Save hashes before you rotate",
+      "caption": "On request, a file with salted scrypt hashes. No values.",
+      "hold": 3000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "staterekey terraform.tfstate --save-hashes before.json > rotate.md"
+        },
+        {
+          "type": "output",
+          "text": "Saved 10 salted hashes. Weak values can be guessed from them, so keep the file private.\n"
+        }
+      ]
+    },
+    {
+      "title": "Check the rotation",
+      "caption": "Changed values are ticked. The Kubernetes secret is unchanged, so --check exits 1.",
+      "hold": 6500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "staterekey after-rotation.tfstate --compare before.json --check | grep marked"
+        },
+        {
+          "type": "output",
+          "text": "- \u001b[32m[x]\u001b[0m `aws_db_instance.orders` \u001b[36m`password`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `aws_iam_access_key.ci` \u001b[36m`secret`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `aws_iam_access_key.ci` \u001b[36m`ses_smtp_password_v4`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- [ ] `kubernetes_secret_v1.smtp` \u001b[36m`data`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, 3 values, \u001b[33munchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `random_password.orders` \u001b[36m`bcrypt_hash`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `random_password.orders` \u001b[36m`result`\u001b[0m \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n- \u001b[32m[x]\u001b[0m `output.orders_password` \u001b[31m`********`\u001b[0m (marked sensitive in state, \u001b[32mchanged\u001b[0m)\n"
+        }
+      ]
+    },
+    {
+      "title": "Find unmarked secrets too",
+      "caption": "The JSON report is masked too. Here it lists the guesses, such as a key inside container JSON.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "staterekey terraform.tfstate --json | jq .summary"
+        },
+        {
+          "type": "output",
+          "text": "{\n  \"secrets\": 10,\n  \"resources\": 6,\n  \"outputs\": 1,\n  \"guesses\": 3\n}\n"
+        },
+        {
+          "type": "pause",
+          "ms": 700
+        },
+        {
+          "type": "command",
+          "text": "staterekey terraform.tfstate --json | jq -r '.secrets[] | select(.detectedBy != \"marked\").attribute'"
+        },
+        {
+          "type": "output",
+          "text": "container_definitions[0].environment.PAYMENTS_API_KEY.value\ncontainer_definitions[0].environment[2].value\nsecret\n"
+        }
+      ]
+    }
+  ]
+}

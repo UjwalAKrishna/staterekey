@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 80" width="340" height="80" role="img" aria-labelledby="t">
+  <title id="t">staterekey</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path stroke="#7a8794" d="M14 24h34M14 40h22M14 56h28"/>
+    <path stroke="#d9534a" d="M69 33a15 15 0 1 0 1 13M71 21v13H58"/>
+  </g>
+  <text x="90" y="54" textLength="240" lengthAdjust="spacingAndGlyphs" font-family="ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="42" font-weight="700" fill="#7a8794">state<tspan fill="#d9534a">rekey</tspan></text>
+</svg>
