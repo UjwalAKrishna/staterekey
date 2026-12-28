@@ -37,6 +37,7 @@ test("prints JSON", async () => {
   });
   assert.deepEqual(report.summary, {
     secrets: 10,
+    items: 7,
     resources: 6,
     outputs: 1,
     guesses: 3,
@@ -55,6 +56,51 @@ test("prints JSON", async () => {
     !report.notes.some((note: { type: string }) => note.type === "sentry_key"),
   );
   assert.ok(!("gone" in report));
+  assert.deepEqual(report.shared, [
+    {
+      places: [
+        ["aws_db_instance.orders", "password"],
+        [
+          "aws_ecs_task_definition.api",
+          "container_definitions[0].environment[2].value",
+        ],
+        ["random_password.orders", "result"],
+        ["output.orders_password", "value"],
+      ].map(([address, attribute]) => ({
+        address,
+        attribute,
+        match: "whole",
+      })),
+    },
+  ]);
+});
+
+test("a value in several places is one item, ticked when every place changed", async (t) => {
+  const { stdout } = await runCli([EXAMPLE]);
+  assert.equal(stdout.match(/^- \[ \]/gm)?.length, 7);
+  assert.match(stdout, /which leaves 7 items\./);
+  assert.ok(
+    stdout.includes(
+      "- [ ] One value in 4 places `********`\n  - `aws_db_instance.orders` `password` (marked sensitive in state)\n",
+    ),
+  );
+  assert.match(stdout, /\n {2}- `output\.orders_password` \(marked/);
+  assert.equal(stdout.match(/`aws_db_instance\.orders`/g)?.length, 1);
+  assert.match(stdout, /How to rotate, by type:\n\n- `aws_db_instance`: Set/);
+
+  const file = join(await tempDir(t), "hashes.json");
+  await runCli([EXAMPLE, "--save-hashes", file]);
+  const after = await runCli([AFTER, "--compare", file]);
+  assert.match(after.stdout, /- \[x\] One value in 4 places/);
+
+  // One place was changed to the new value before the hashes were saved.
+  const state = JSON.parse(await readFile(repo(EXAMPLE), "utf8"));
+  state.outputs.orders_password.value = "FAKE-orders-db-password-2";
+  const half = join(await tempDir(t), "half.json");
+  await runCli(["-", "--save-hashes", half], { input: JSON.stringify(state) });
+  const mixed = await runCli([AFTER, "--compare", half]);
+  assert.match(mixed.stdout, /- \[ \] One value in 4 places/);
+  assert.match(mixed.stdout, / {2}- `output\.orders_password` .*unchanged\)/);
 });
 
 test("reads stdin in the encodings shells produce", async () => {

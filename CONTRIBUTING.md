@@ -66,7 +66,7 @@ docs(readme): document the --json flag
 ## Rules for this tool
 
 - Never use a real state file, not even a small one. Fixtures are written by hand and every secret in them contains the text `FAKE`, which is what `test/leak.test.ts` looks for.
-- No code path may print, log or store a value or a part of one. Only `src/hashes.ts` reads `Secret.raw` for output, and only through scrypt with a salt.
+- No code path may print, log or store a value or a part of one. Only `src/hashes.ts` reads `Secret.raw` for output, and only through scrypt with a salt. `src/groups.ts` compares values in memory and returns nothing but entries.
 - A new entry in `src/catalog.ts` needs the provider's documentation for the attribute and an official page for the rotation note. Without such a page, leave the type out of the notes.
 
 ## Scope

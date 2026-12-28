@@ -44,7 +44,17 @@ node dist/cli.js examples/terraform.tfstate
 
 State: `examples/terraform.tfstate` (serial 41, written by 1.13.5)
 
-10 secrets in 6 resources and 1 output. Values are masked. 3 entries are guesses.
+10 secrets in 6 resources and 1 output. Values are masked. 3 entries are guesses. Copies of a value are one item, which leaves 7 items.
+
+## Same value in several places
+
+Each item is one value. Rotate it where it is issued, then update every place below it.
+
+- [ ] One value in 4 places `********`
+  - `aws_db_instance.orders` `password` (marked sensitive in state)
+  - `aws_ecs_task_definition.api` `container_definitions[0].environment[2].value` (guess from the content)
+  - `random_password.orders` `result` (marked sensitive in state)
+  - `output.orders_password` (marked sensitive in state)
 
 ## `aws_iam_access_key`
 
@@ -60,7 +70,7 @@ No rotation note.
 - [ ] `sentry_key.web` `secret` `********` (guess from the name)
 ```
 
-(Excerpt: two of the seven sections.)
+(Excerpt: three of the seven sections, without the notes of the first one.)
 
 ## Usage
 
@@ -106,6 +116,14 @@ Plans, older state versions and states encrypted by OpenTofu are rejected with a
 
 Guesses also look inside JSON text, for example ECS `container_definitions`. Empty values, booleans and ARNs are not guessed. When a whole map is sensitive, it is one entry with the number of values, because its keys are sensitive too.
 
+### Copies of one value
+
+A password usually sits in more than one place: the generated value, the database, a connection string, an output. Those entries are one checklist item with every place below it, so you rotate once and see what else needs the new value. A connection URL counts as a copy of the password in it, also when the password is percent-encoded.
+
+A map, a JSON document or a script that contains the value is listed as `inside ...`. It keeps an item of its own as well, because it can hold other secrets.
+
+Equal does not always mean copied. Two databases that were both given the same password are one item too, and each has to be changed.
+
 ## Check that a rotation is complete
 
 ```sh
@@ -114,7 +132,7 @@ terraform state pull | npx staterekey - --save-hashes before.json
 terraform state pull | npx staterekey - --compare before.json --check
 ```
 
-The second report ticks every value that changed. Exit code 0 means that none stayed the same and none is new. Entries that left the state are listed at the end, because removing a resource from state does not revoke its credential. Use the same `--no-guess` setting both times.
+The second report ticks every value that changed. A value in several places is ticked when all of them changed. Exit code 0 means that none stayed the same and none is new. Entries that left the state are listed at the end, because removing a resource from state does not revoke its credential. Use the same `--no-guess` setting both times.
 
 The hash file holds one scrypt hash with its own random salt per value. A strong value cannot be recovered from it, but a short or common password can be guessed, so keep the file private and delete it afterwards.
 
@@ -125,7 +143,7 @@ The hash file holds one scrypt hash with its own random salt per value. A strong
   "version": 1,
   "source": "examples/terraform.tfstate",
   "state": { "format": "state", "serial": 41, "tool": "1.13.5" },
-  "summary": { "secrets": 10, "resources": 6, "outputs": 1, "guesses": 3 },
+  "summary": { "secrets": 10, "items": 7, "resources": 6, "outputs": 1, "guesses": 3 },
   "secrets": [
     {
       "address": "aws_db_instance.orders",
@@ -138,6 +156,14 @@ The hash file holds one scrypt hash with its own random salt per value. A strong
       "value": "********"
     }
   ],
+  "shared": [
+    {
+      "places": [
+        { "address": "aws_db_instance.orders", "attribute": "password", "match": "whole" },
+        { "address": "random_password.orders", "attribute": "result", "match": "whole" }
+      ]
+    }
+  ],
   "notes": [
     {
       "type": "aws_db_instance",
@@ -148,7 +174,7 @@ The hash file holds one scrypt hash with its own random salt per value. A strong
 }
 ```
 
-(Excerpt: one of ten secrets and one of its notes, shortened.) With `--compare`, each secret has `change` (`unchanged`, `changed` or `new`) and the report has `gone`.
+(Excerpt: one of ten secrets, two of the four places, and one note, shortened.) `secrets` lists every entry, copies included. Each element of `shared` is one value and the places it is in. `match` is `whole`, or `part` for a map, document or script that contains it. With `--compare`, each secret has `change` (`unchanged`, `changed` or `new`) and the report has `gone`.
 
 ```sh
 # Addresses only
@@ -164,6 +190,7 @@ There are notes for 31 resource types from AWS, Azure, Google Cloud, Kubernetes,
 - The mask is always `********`. Length, first characters and hashes are not shown.
 - Error messages never quote the input. That includes JSON syntax errors, where Node.js would normally print a piece of it.
 - A `for_each` key or map key that contains a detected secret is printed as `(redacted key 1)`.
+- Copies are found by comparing values in memory. The report shows which entries are equal, without an identifier or hash. Someone who already knows one value learns where else it is used.
 - A test runs every mode and the failure paths on the sample states and checks that no secret appears in any output, in plain text, encoded, reversed or hashed.
 
 The report still shows where your secrets are. Treat it as internal. See [SECURITY.md](SECURITY.md).
@@ -173,7 +200,7 @@ The report still shows where your secrets are. Treat it as internal. See [SECURI
 - It is an inventory of one state. It does not know about older versions of the state in your backend, workspace variables, or credentials your CI used. Check those too.
 - An unmarked secret with an unusual name and no recognisable content is not found. Base64 text is not decoded, and the provider's `private` data is not read.
 - Guesses can be wrong. `--no-guess` leaves them out.
-- A value that is copied to several places is listed at each of them.
+- Copies are linked when the value is an entry by itself somewhere. If it is only inside two maps or documents, both are listed but not linked. Base64 or otherwise transformed copies are not recognised.
 - It does not rotate anything. After a rotation the new value is in state again, unless you use ephemeral values or write-only arguments, which [Terraform does not store](https://developer.hashicorp.com/terraform/language/manage-sensitive-data).
 
 ### What has been tested

@@ -1,6 +1,7 @@
 /** Renders the report. Nothing here reads `Secret.raw`; every value is printed as MASK. */
 import { rotationNote } from "./catalog.ts";
 import type { DetectedBy, Secret } from "./detect.ts";
+import type { Group, Grouping } from "./groups.ts";
 import type { Comparison } from "./hashes.ts";
 import type { State } from "./state.ts";
 
@@ -17,10 +18,11 @@ export interface Report {
   source: string;
   state: State;
   secrets: readonly Secret[];
+  grouping: Grouping;
   comparison: Comparison | null;
 }
 
-function summarise(secrets: readonly Secret[]) {
+function summarise({ secrets, grouping }: Report) {
   const count = (output: boolean) =>
     new Set(
       secrets
@@ -29,6 +31,7 @@ function summarise(secrets: readonly Secret[]) {
     ).size;
   return {
     secrets: secrets.length,
+    items: grouping.groups.length + grouping.single.length,
     resources: count(false),
     outputs: count(true),
     guesses: secrets.filter(
@@ -38,13 +41,13 @@ function summarise(secrets: readonly Secret[]) {
 }
 
 export function renderJson(report: Report): string {
-  const { source, state, secrets, comparison } = report;
+  const { source, state, secrets, grouping, comparison } = report;
   const types = [...new Set(secrets.map((s) => s.type))];
   const document = {
     version: 1,
     source,
     state: { format: state.format, serial: state.serial, tool: state.tool },
-    summary: summarise(secrets),
+    summary: summarise(report),
     secrets: secrets.map((secret) => ({
       address: secret.address,
       kind: secret.kind,
@@ -56,6 +59,13 @@ export function renderJson(report: Report): string {
       value: MASK,
       ...(comparison && { change: comparison.changes.get(secret) }),
     })),
+    shared: grouping.groups.map((group) => ({
+      places: group.map(({ secret, match }) => ({
+        address: secret.address,
+        attribute: secret.attribute,
+        match,
+      })),
+    })),
     notes: types.flatMap((type) => {
       const note = rotationNote(type);
       return note ? [{ type, ...note }] : [];
@@ -66,10 +76,10 @@ export function renderJson(report: Report): string {
 }
 
 export function renderMarkdown(report: Report, color: boolean): string {
-  const { source, state, secrets, comparison } = report;
+  const { source, state, secrets, grouping, comparison } = report;
   const paint = (code: number, text: string) =>
     color ? `\u001b[${code}m${text}\u001b[0m` : text;
-  const summary = summarise(secrets);
+  const summary = summarise(report);
   const origin = [
     state.serial === null ? "" : `serial ${state.serial}`,
     state.tool === null ? "" : `written by ${state.tool}`,
@@ -91,12 +101,55 @@ export function renderMarkdown(report: Report, color: boolean): string {
       summary.guesses > 0
         ? ` ${plural(summary.guesses, "entry is a guess", "entries are guesses")}.`
         : "";
+    const copies =
+      grouping.groups.length > 0
+        ? ` Copies of a value are one item, which leaves ${plural(summary.items, "item")}.`
+        : "";
     lines.push(
-      `${plural(summary.secrets, "secret")} in ${places.join(" and ")}. Values are masked.${guesses}`,
+      `${plural(summary.secrets, "secret")} in ${places.join(" and ")}. Values are masked.${guesses}${copies}`,
     );
   }
 
-  for (const [type, group] of groupByType(secrets)) {
+  const name = (secret: Secret) =>
+    secret.kind === "output" && secret.attribute === "value"
+      ? code(secret.address)
+      : `${code(secret.address)} ${paint(36, code(secret.attribute))}`;
+  const changed = (secret: Secret) =>
+    comparison?.changes.get(secret) === "changed";
+  const box = (done: boolean) => (done ? paint(32, "[x]") : "[ ]");
+  const reasons = (secret: Secret) => {
+    const change = comparison?.changes.get(secret);
+    return [
+      REASONS[secret.detectedBy],
+      secret.values > 1 ? `${secret.values} values` : "",
+      change ? paint(change === "changed" ? 32 : 33, change) : "",
+    ].filter(Boolean);
+  };
+
+  if (grouping.groups.length > 0) {
+    lines.push(
+      "",
+      paint(1, "## Same value in several places"),
+      "",
+      "Each item is one value. Rotate it where it is issued, then update every place below it.",
+      "",
+    );
+    for (const group of grouping.groups) {
+      const done = group.every(({ secret }) => changed(secret));
+      lines.push(
+        `- ${box(done)} One value in ${group.length} places ${paint(31, code(MASK))}`,
+      );
+      for (const { secret, match } of group) {
+        const part = match === "part" ? ["also has an item of its own"] : [];
+        lines.push(
+          `  - ${match === "part" ? "inside " : ""}${name(secret)} (${[...reasons(secret), ...part].join(", ")})`,
+        );
+      }
+    }
+    lines.push(...sharedNotes(grouping.groups));
+  }
+
+  for (const [type, group] of groupByType(grouping.single)) {
     lines.push(
       "",
       paint(1, `## ${type === "output" ? "Outputs" : code(type)}`),
@@ -114,19 +167,8 @@ export function renderMarkdown(report: Report, color: boolean): string {
     }
     lines.push("");
     for (const secret of group) {
-      const change = comparison?.changes.get(secret);
-      const details = [
-        REASONS[secret.detectedBy],
-        secret.values > 1 ? `${secret.values} values` : "",
-        change ? paint(change === "changed" ? 32 : 33, change) : "",
-      ].filter(Boolean);
-      const box = change === "changed" ? paint(32, "[x]") : "[ ]";
-      const attribute =
-        secret.kind === "output" && secret.attribute === "value"
-          ? ""
-          : ` ${paint(36, code(secret.attribute))}`;
       lines.push(
-        `- ${box} ${code(secret.address)}${attribute} ${paint(31, code(MASK))} (${details.join(", ")})`,
+        `- ${box(changed(secret))} ${name(secret)} ${paint(31, code(MASK))} (${reasons(secret).join(", ")})`,
       );
     }
   }
@@ -142,6 +184,19 @@ export function renderMarkdown(report: Report, color: boolean): string {
     }
   }
   return `${lines.join("\n")}\n`;
+}
+
+/** One line per resource type with a note, because places of several types share an item. */
+function sharedNotes(groups: readonly Group[]): string[] {
+  const whole = groups
+    .flat()
+    .filter((place) => place.match === "whole")
+    .map((place) => place.secret.type);
+  const notes = [...new Set(whole)].flatMap((type) => {
+    const note = rotationNote(type);
+    return note ? [`- ${code(type)}: ${note.text} [Docs](${note.url})`] : [];
+  });
+  return notes.length > 0 ? ["", "How to rotate, by type:", "", ...notes] : [];
 }
 
 function groupByType(secrets: readonly Secret[]): Map<string, Secret[]> {
