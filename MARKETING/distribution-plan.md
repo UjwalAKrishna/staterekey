@@ -5,7 +5,7 @@ Work through the steps in order. Items marked "verify" depend on a third party a
 ## Before anything else: the name and the competitor
 
 - The working name was `staterotate`. On 2026-12-28 `staterotate.pages.dev` was a live, unrelated tool with the same purpose. It runs in the browser and tells its visitors to run `npx staterotate`. The npm name was still unclaimed, and this project does not use it.
-- That tool states that it knows 150 resource types and groups copies of the same value. staterekey knows 31 types and lists each copy. What staterekey adds is a command line first, a source link on every rotation note, and `--save-hashes` with `--compare` to see what is still open. Do not claim to be the only or the most complete tool.
+- That tool states that it knows 150 resource types and groups copies of the same value. staterekey knows 75 types and groups copies too. What staterekey adds is a command line first, a source link on every rotation note, and `--save-hashes` with `--compare` to see what is still open. Do not claim to be the only or the most complete tool.
 - `staterekey` was free on npm, PyPI, GitHub search and `pages.dev` on 2026-12-28. Check again before publishing.
 
 ## Repository metadata

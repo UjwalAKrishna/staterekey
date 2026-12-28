@@ -16,7 +16,7 @@ First comment:
 
 > Terraform and OpenTofu keep attribute values in state in plain text by default. When a state may have been read by someone else, the first job is a list of what was in it.
 >
-> staterekey reads a version 4 state or `show -json` output and prints a Markdown checklist: address, attribute, why it is listed, and a rotation note with a link to the official page for 31 resource types. Everything else says "No rotation note".
+> staterekey reads a version 4 state or `show -json` output and prints a Markdown checklist: address, attribute, why it is listed, and a rotation note with a link to the official page for 75 resource types. Everything else says "No rotation note". A value found in several places is one item with every place below it.
 >
 > It uses what the state marks as sensitive, then a list of known attributes, then guesses from names and content, including JSON text such as ECS container definitions. Values are never printed, and neither are lengths. JSON parse errors are replaced too, because the runtime quotes the input in them.
 >
@@ -34,7 +34,7 @@ Title: Which credentials are in your state file? A masked checklist
 
 > I wrote a small CLI for the question "this state may have been read, what do I rotate?" It prints resource, attribute and a rotation note, never the value. `terraform state pull | npx staterekey -`. No dependencies and no network access.
 >
-> It knows 31 resource types and guesses the rest by name and content, so it will miss things. Which attributes should be in the list?
+> It knows 75 resource types and guesses the rest by name and content, so it will miss things. Which attributes should be in the list?
 >
 > [repository link]
 
@@ -49,7 +49,7 @@ Title: Checking that a credential rotation is complete
 ## X
 
 1. Your Terraform state has passwords in it, in plain text by default. Which ones? `terraform state pull | npx staterekey -` prints the list. Never the values. #terraform #opentofu
-2. Each entry says where the secret is and why it is listed. 31 resource types have a rotation note with a link to the official page.
+2. Each entry says where the secret is and why it is listed. 75 resource types have a rotation note with a link to the official page.
 3. Rotated everything? `--compare` shows what has not changed since `--save-hashes`. [repository link]
 
 ## LinkedIn
