@@ -32,9 +32,15 @@ const command = (text) => ({ type: 'command', text });
 const output = (text) => ({ type: 'output', text });
 const pause = (ms) => ({ type: 'pause', ms });
 
-// The same lines that `grep` with this text prints.
-const grep = (text, needle) => `${text.split('\n').filter((line) => line.includes(needle)).join('\n')}\n`;
-const marked = (text) => grep(text, 'marked sensitive');
+// The same lines that `grep "^- .*[*]" | grep -v guess` prints: the checklist items that are not guesses.
+const items = (text) =>
+  `${text.split('\n').filter((line) => /^- .*[*]/.test(line) && !line.includes('guess')).join('\n')}\n`;
+// The same lines that `grep -A 8 "## Same"` prints.
+const shared = (text) => {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => line.includes('## Same'));
+  return `${lines.slice(start, start + 9).join('\n')}\n`;
+};
 
 // The same lines that `fold -s -w 92` prints. Coloured lines are shorter than that without their codes.
 function fold(text, width = 92) {
@@ -56,17 +62,17 @@ await writeDemoData(fromRepo('website/demo-data.json'), {
   install: 'npx staterekey terraform.tfstate',
   url: 'https://staterekey.pages.dev',
   accent: '#ff8078',
-  og: { command: 'staterekey terraform.tfstate | grep marked', text: marked(report.output) },
+  og: { command: 'staterekey terraform.tfstate | grep -A 8 "## Same"', text: shared(report.output) },
   scenes: [
     {
-      title: 'List the secrets',
-      caption: 'These are the values the state marks as sensitive. The report shows where they are, never what they are.',
+      title: 'One value, every place',
+      caption: 'The same password sits in four entries. It is one task, with every place that needs the new value.',
       hold: 6000,
-      steps: [command(`staterekey ${BEFORE} | grep marked`), output(marked(report.output))],
+      steps: [command(`staterekey ${BEFORE} | grep -A 8 "## Same"`), output(shared(report.output))],
     },
     {
       title: 'Read how to rotate them',
-      caption: '31 resource types have a note taken from the official documentation it links to.',
+      caption: '75 resource types have a note taken from the official documentation it links to.',
       hold: 6000,
       steps: [command(`staterekey ${BEFORE} | grep -A 5 "## .aws_iam" | fold -s -w 92`), output(fold(`${section.trimEnd()}\n`))],
     },
@@ -81,11 +87,11 @@ await writeDemoData(fromRepo('website/demo-data.json'), {
     },
     {
       title: 'Check the rotation',
-      caption: 'Changed values are ticked. The Kubernetes secret is unchanged, so --check exits 1.',
+      caption: 'A value is ticked when every place changed. The Kubernetes secret is unchanged, so --check exits 1.',
       hold: 6500,
       steps: [
-        command(`staterekey ${AFTER} --compare before.json --check | grep marked`),
-        output(marked(compared.output)),
+        command(`staterekey ${AFTER} --compare before.json --check | grep "^- .*[*]" | grep -v guess`),
+        output(items(compared.output)),
       ],
     },
     {
