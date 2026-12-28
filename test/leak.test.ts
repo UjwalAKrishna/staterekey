@@ -12,6 +12,7 @@ import { oneResource, type Result, repo, runCli, tempDir } from "./helpers.ts";
 const FILES = [
   "examples/terraform.tfstate",
   "examples/after-rotation.tfstate",
+  "test/fixtures/copies.tfstate",
   "test/fixtures/edge.tfstate",
   "test/fixtures/show.json",
 ];
@@ -150,4 +151,55 @@ test("no part of a random secret is printed, not even its length", async (t) => 
     }
   }
   assert.equal(outputs.size, 1, "output depends on the value");
+});
+
+test("grouped output is the same for every value and length", async () => {
+  const outputs = new Set<string>();
+  const secrets = [
+    "7",
+    "a",
+    "p@ss",
+    "hunter22",
+    randomBytes(24).toString("base64url"),
+    randomBytes(300).toString("base64url"),
+  ];
+  for (const secret of secrets) {
+    const input = oneResource(
+      "example",
+      {
+        first: secret,
+        second: secret,
+        url: `postgres://app:${encodeURIComponent(secret)}@db.example.com/app`,
+        settings: { user: "app", password: secret },
+      },
+      ["first", "second", "settings"],
+    );
+    const text = await runCli(["-"], { input });
+    const json = await runCli(["-", "--json"], { input });
+    assert.match(text.stdout, /One value in 4 places `\*{8}`/);
+    outputs.add(both(text) + both(json));
+  }
+  assert.equal(outputs.size, 1, "output depends on the value");
+});
+
+test("the order of groups does not depend on the values", async () => {
+  const outputs = new Set<string>();
+  const pairs: [string, string][] = [
+    ["FAKE-aaa", "FAKE-zzz"],
+    ["FAKE-zzz", "FAKE-aaa"],
+  ];
+  for (const [one, two] of pairs) {
+    const input = oneResource("example", { a: one, b: two, c: two, d: one }, [
+      "a",
+      "b",
+      "c",
+      "d",
+    ]);
+    for (const mode of [["-"], ["-", "--json"]]) {
+      const result = await runCli(mode, { input });
+      assertNoLeak(both(result), [one, two], mode.join(" "));
+      outputs.add(both(result));
+    }
+  }
+  assert.equal(outputs.size, 2);
 });
