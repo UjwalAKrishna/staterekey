@@ -2,6 +2,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { detectSecrets } from "./detect.ts";
+import { groupCopies } from "./groups.ts";
 import { compareHashes, createHashes, parseHashes } from "./hashes.ts";
 import { type Report, renderJson, renderMarkdown } from "./report.ts";
 import { decode, InputError, parseState } from "./state.ts";
@@ -147,6 +148,7 @@ async function run(args: string[]): Promise<number> {
     source: options.state === "-" ? "stdin" : options.state,
     state,
     secrets,
+    grouping: groupCopies(secrets),
     comparison,
   };
   process.stdout.write(
