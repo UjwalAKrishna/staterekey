@@ -167,6 +167,38 @@ test("recognises credential names", () => {
   }
 });
 
+test("lists known attributes inside nested blocks", () => {
+  assert.deepEqual(
+    attributes("aws_opensearch_domain", {
+      advanced_security_options: [
+        { master_user_options: [{ master_user_password: "FAKE-1" }] },
+      ],
+    }),
+    [
+      "advanced_security_options[0].master_user_options[0].master_user_password known 1",
+    ],
+  );
+  assert.deepEqual(
+    attributes("aws_mq_broker", {
+      user: [{ password: "FAKE-1" }, { password: "FAKE-2" }],
+    }),
+    ["user[0].password known 1", "user[1].password known 1"],
+  );
+  assert.deepEqual(
+    attributes("aws_elasticache_user", {
+      passwords: null,
+      authentication_mode: [{ passwords: ["FAKE-1", "FAKE-2"], type: "x" }],
+    }),
+    ["authentication_mode[0].passwords known 2"],
+  );
+  assert.deepEqual(
+    attributes("azurerm_app_configuration", {
+      primary_read_key: [{ id: "x", secret: "FAKE-1", connection_string: "" }],
+    }),
+    ["primary_read_key[0].secret known 1"],
+  );
+});
+
 test("every known type has attributes and a note with an https link", () => {
   for (const type of KNOWN_TYPES) {
     assert.ok(knownAttributes(type).length > 0, type);
