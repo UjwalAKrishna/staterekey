@@ -111,7 +111,7 @@ function derive(value: Json, salt: Buffer): Promise<Buffer> {
 }
 
 /** JSON with sorted keys, so that key order does not look like a change. */
-function canonical(value: Json): string {
+export function canonical(value: Json): string {
   return JSON.stringify(value, (_, item: Json) =>
     isObject(item)
       ? Object.fromEntries(

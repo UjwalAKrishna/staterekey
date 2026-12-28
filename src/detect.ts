@@ -18,7 +18,7 @@ export interface Secret {
   detectedBy: DetectedBy;
   /** Number of non-empty values inside, 1 for a plain string. */
   values: number;
-  /** The secret itself. Only hashes.ts may read it; report.ts never does. */
+  /** The secret itself. Only hashes.ts and groups.ts may read it; report.ts never does. */
   raw: Json;
 }
 
@@ -52,6 +52,7 @@ const CREDENTIAL_NAMES = [
 const CREDENTIAL_NAME = new RegExp(`(^|_)(${CREDENTIAL_NAMES.join("|")})$`);
 const PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY( BLOCK)?-----/;
 const URL_PASSWORD = /:\/\/[^\s/?#:@]*:([^\s/?#@]+)@/;
+const URL_PASSWORDS = new RegExp(URL_PASSWORD, "g");
 
 interface Match {
   path: Path;
@@ -289,7 +290,7 @@ function formatPath(
 function createRedactor(raws: readonly Json[]) {
   const secrets = new Set<string>();
   raws.forEach((raw) => {
-    collectText(raw, secrets);
+    for (const text of embeddedSecrets(raw)) secrets.add(text);
   });
   const seen = new Map<string, number>();
   const isSecret = (key: string) =>
@@ -321,14 +322,36 @@ function unquote(quoted: string): string {
   }
 }
 
-/** Collects the secret texts in a value, including the password of a URL and fields of a JSON document. */
+/** The password of a text that is one URL, decoded, so that it equals the password itself. */
+export function urlPassword(text: string): string | null {
+  if (!/^[a-z][a-z0-9+.-]*:\/\/\S+$/i.test(text.trim())) return null;
+  const password = URL_PASSWORD.exec(text)?.[1];
+  return password === undefined ? null : percentDecode(password);
+}
+
+function percentDecode(text: string): string {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+/** Every secret text in a value, including the password of a URL and fields of a JSON document. */
+export function embeddedSecrets(raw: Json): Set<string> {
+  const texts = new Set<string>();
+  collectText(raw, texts);
+  return texts;
+}
+
 function collectText(raw: Json, into: Set<string>): void {
   if (typeof raw === "string" || typeof raw === "number") {
     const text = String(raw);
     if (text === "") return;
     into.add(text);
-    const password = URL_PASSWORD.exec(text)?.[1];
-    if (password) into.add(password);
+    for (const [, password] of text.matchAll(URL_PASSWORDS)) {
+      if (password) into.add(password).add(percentDecode(password));
+    }
     if (/^\s*[[{]/.test(text)) {
       try {
         walk(JSON.parse(text) as Json, [], "", (_, label, value) => {
