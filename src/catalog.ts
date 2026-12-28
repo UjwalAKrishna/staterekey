@@ -318,7 +318,7 @@ const ENTRIES: Entry[] = [
     types: ["aws_api_gateway_api_key"],
     attributes: ["value"],
     note: {
-      text: "The value of an existing key cannot be changed. Create a new key, associate it with the usage plan and move clients to it, then remove the old key.",
+      text: "The value of an existing key cannot be changed. Create a new key, associate it with the usage plan and move clients to it.",
       url: "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-setup-api-keys.html",
     },
   },
