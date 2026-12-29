@@ -37,4 +37,5 @@ desktop.ini
 !examples/**/*.tfstate
 .terraform/
 .terraform.lock.hcl
-staterotate-hashes.json
+staterekey-hashes.json
+generated.env

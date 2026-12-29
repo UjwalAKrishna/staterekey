@@ -1,0 +1,70 @@
+{
+  "format_version": "1.0",
+  "terraform_version": "1.13.5",
+  "values": {
+    "outputs": {
+      "url": {
+        "sensitive": false,
+        "value": "https://example.com",
+        "type": "string"
+      },
+      "key": {
+        "sensitive": true,
+        "value": "FAKE-show-output",
+        "type": "string"
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "random_password.db",
+          "mode": "managed",
+          "type": "random_password",
+          "name": "db",
+          "provider_name": "registry.opentofu.org/hashicorp/random",
+          "schema_version": 3,
+          "values": {
+            "length": 16,
+            "result": "FAKE-show-result",
+            "bcrypt_hash": "FAKE-show-bcrypt"
+          },
+          "sensitive_values": {
+            "result": true,
+            "bcrypt_hash": true
+          }
+        }
+      ],
+      "child_modules": [
+        {
+          "address": "module.app[\"eu\"]",
+          "resources": [
+            {
+              "address": "module.app[\"eu\"].example_service.main[0]",
+              "mode": "managed",
+              "type": "example_service",
+              "name": "main",
+              "index": 0,
+              "provider_name": "registry.terraform.io/example/example",
+              "schema_version": 0,
+              "values": {
+                "hidden": [
+                  {
+                    "a": "FAKE-show-nested",
+                    "b": "plain"
+                  }
+                ]
+              },
+              "sensitive_values": {
+                "hidden": [
+                  {
+                    "a": true
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

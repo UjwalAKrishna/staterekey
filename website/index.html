@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>staterekey: list the secrets in a Terraform state, masked</title>
+<meta name="description" content="Reads a Terraform or OpenTofu state and lists every secret in it by resource and attribute, always masked, with a note on how to rotate each kind.">
+<link rel="canonical" href="https://staterekey.pages.dev/">
+<meta name="theme-color" content="#0a0706" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6f4" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="staterekey: list the secrets in a Terraform state, masked">
+<meta property="og:description" content="Reads a Terraform or OpenTofu state and lists every secret in it by resource and attribute, always masked, with a note on how to rotate each kind.">
+<meta property="og:url" content="https://staterekey.pages.dev/">
+<meta property="og:image" content="https://staterekey.pages.dev/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="staterekey showing one masked value found in four places of a sample state">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="staterekey: list the secrets in a Terraform state, masked">
+<meta name="twitter:description" content="Reads a Terraform or OpenTofu state and lists every secret in it by resource and attribute, always masked, with a note on how to rotate each kind.">
+<meta name="twitter:image" content="https://staterekey.pages.dev/og-preview.png">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="terminal-player.css?v=1">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"><i class="grid"></i><i class="glow one"></i><i class="glow two"></i><i class="glow three"></i></div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg?v=1" alt="staterekey" width="153" height="36"></a>
+    <nav aria-label="Primary">
+      <a href="#why">Why</a>
+      <a href="#features">Features</a>
+      <a href="#install">Use</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-gh" href="https://github.com/UjwalAKrishna/staterekey">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Terraform and OpenTofu</p>
+    <h1 id="hero-title">Every secret in your state. <span class="grad">None on screen.</span></h1>
+    <p class="lede">staterekey reads a Terraform or OpenTofu state and turns the secrets in it into a rotation checklist: resource, attribute and how to rotate it. The values stay masked.</p>
+    <div class="ring pill">
+      <div class="command">
+        <span class="dollar" aria-hidden="true">$</span>
+        <pre tabindex="0"><code id="hero-command">terraform state pull | npx staterekey -</code></pre>
+        <button type="button" class="copy" data-copy="hero-command" aria-label="Copy the command">Copy</button>
+      </div>
+    </div>
+    <p class="actions">
+      <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/staterekey">View on GitHub</a>
+      <a class="button magnetic" href="#demo">Watch the demo</a>
+    </p>
+    <p class="note">Node.js 22 or later. No dependencies. No network access. MIT licence.</p>
+
+    <div id="replay" class="stage">
+      <h2 class="visually-hidden">Replay of the real output</h2>
+      <div class="tilt">
+        <div id="terminal">
+          <p class="fallback">The interactive replay needs JavaScript. Run <code>npx staterekey</code> next to a state file to see the report.</p>
+        </div>
+      </div>
+      <p class="stage-note">Captured by running the CLI on the sample states in the repository. Pick a scene.</p>
+    </div>
+  </section>
+
+  <section id="why" class="wrap section" aria-labelledby="why-title">
+    <div class="head" data-reveal>
+      <p class="kicker">The problem</p>
+      <h2 id="why-title">State is where the passwords are.</h2>
+      <p>Terraform and OpenTofu store attribute values in state, in plain text by default. If someone else may have read a state file or its backend, you need the list of credentials to replace. Here is the sample state after a rotation, compared with the one before.</p>
+    </div>
+    <div class="board glass" id="board" data-reveal>
+      <div class="board-head" aria-hidden="true"><span>Where</span><span>Value</span><span></span><span>Since then</span></div>
+      <ul class="rows" aria-label="Six of the ten secrets in the sample state, compared with the state before the rotation">
+        <li class="row"><span class="key"><code>aws_<wbr>db_<wbr>instance.<wbr>orders</code><small>password</small></span><span class="value">********</span><svg class="rotor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .5 5M20.500 3.500V9H15"/></svg><span class="result">changed</span></li>
+        <li class="row"><span class="key"><code>aws_<wbr>iam_<wbr>access_<wbr>key.<wbr>ci</code><small>secret</small></span><span class="value">********</span><svg class="rotor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .5 5M20.500 3.500V9H15"/></svg><span class="result">changed</span></li>
+        <li class="row"><span class="key"><code>aws_<wbr>iam_<wbr>access_<wbr>key.<wbr>ci</code><small>ses_<wbr>smtp_<wbr>password_<wbr>v4</small></span><span class="value">********</span><svg class="rotor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .5 5M20.500 3.500V9H15"/></svg><span class="result">changed</span></li>
+        <li class="row open"><span class="key"><code>kubernetes_<wbr>secret_<wbr>v1.<wbr>smtp</code><small>data, 3 values</small></span><span class="value">********</span><svg class="rotor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg><span class="result">unchanged</span></li>
+        <li class="row"><span class="key"><code>random_<wbr>password.<wbr>orders</code><small>result</small></span><span class="value">********</span><svg class="rotor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .5 5M20.500 3.500V9H15"/></svg><span class="result">changed</span></li>
+        <li class="row"><span class="key"><code>output.<wbr>orders_<wbr>password</code><small>output</small></span><span class="value">********</span><svg class="rotor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8.5 8.5 0 1 0 .5 5M20.500 3.500V9H15"/></svg><span class="result">changed</span></li>
+      </ul>
+      <div class="tally">
+        <p><strong class="good">5 changed</strong>, <strong class="soso">1 unchanged</strong> of the 6 shown here</p>
+        <button type="button" class="button replay" id="board-replay" hidden>Rotate again</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="wrap section" aria-labelledby="features-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Features</p>
+      <h2 id="features-title">Where it is, why it is listed, what to do</h2>
+    </div>
+    <div class="bento">
+      <article class="card span4" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5M8 11h6"/></svg>
+        <h3>Four ways to find a secret</h3>
+        <p>Every entry says which one applied. <code>--no-guess</code> keeps only the first two.</p>
+        <table class="findings">
+          <thead><tr><th scope="col">Found by</th><th scope="col">What it means</th><th scope="col">Certainty</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>marked</code></th><td>The state marks it as sensitive, or it is a sensitive output</td><td><span class="severity sure">stated</span></td></tr>
+            <tr><th scope="row"><code>known</code></th><td>The attribute is in the built-in list for its resource type</td><td><span class="severity sure">stated</span></td></tr>
+            <tr><th scope="row"><code>name</code></th><td>The name ends like a credential, such as <code>PAYMENTS_API_KEY</code></td><td><span class="severity warning">guess</span></td></tr>
+            <tr><th scope="row"><code>content</code></th><td>The value holds a PEM private key or a URL with a password</td><td><span class="severity warning">guess</span></td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.600 6.100A10 10 0 0 1 22 12a14 14 0 0 1-2.400 3M6.500 7.500A14 14 0 0 0 2 12s3.500 6 10 6a10 10 0 0 0 4-.800M10 10a3 3 0 0 0 4 4"/></svg>
+        <h3>Masked everywhere</h3>
+        <p>In the report, in JSON and in errors. No length, no first characters, no bare hash.</p>
+        <p class="mask" aria-hidden="true"><code>password <b></b><b></b><b></b><b></b><b></b><b></b></code></p>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M4 12h6M4 19h9M16 12l2 2 4-5"/></svg>
+        <h3>A checklist you can paste</h3>
+        <p>The report is Markdown, ready for an issue or a runbook. A value that sits in several places is one task that lists all of them.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 12h6M9 16h6M9 8h3"/></svg>
+        <h3>Notes from official pages</h3>
+        <p>75 resource types from AWS, Azure, Google Cloud, Kubernetes, GitHub, GitLab, Cloudflare, Datadog, DigitalOcean, Linode, HCP Terraform, Vault, Grafana, Okta, PostgreSQL and the <code>random</code> and <code>tls</code> providers have a rotation note with its source. The rest say "No rotation note".</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 9a8.500 8.500 0 1 0 .500 5M20.500 3.500V9H15"/></svg>
+        <h3>See what is still open</h3>
+        <p><code>--save-hashes</code> writes salted scrypt hashes, only when you ask. After the rotation, <code>--compare</code> ticks what changed and <code>--check</code> exits 1 while something has not.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg>
+        <h3>Looks inside JSON text</h3>
+        <p>ECS container definitions, Helm values in JSON and similar documents are searched value by value, including pairs such as <code>{"name": "DB_PASSWORD", "value": …}</code>.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+        <h3>What it is not</h3>
+        <ul class="not">
+          <li><strong>Not a rotator.</strong> It tells you what to do. You do it.</li>
+          <li><strong>Not a code or history scanner.</strong> It reads one state, not your repository or older state versions.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="how-title">
+    <div class="head" data-reveal>
+      <p class="kicker">How it works</p>
+      <h2 id="how-title">List, rotate, compare</h2>
+    </div>
+    <ol class="steps" data-reveal>
+      <li><span class="num" aria-hidden="true">1</span><h3>List</h3><p>Pipe the state in. You get the checklist, and a hash file if you ask for one.</p></li>
+      <li><span class="num" aria-hidden="true">2</span><h3>Rotate</h3><p>Follow the note for each resource type, then apply.</p></li>
+      <li><span class="num" aria-hidden="true">3</span><h3>Compare</h3><p>Run it on the new state with <code>--compare</code>. Exit code 0 with <code>--check</code> means every listed value has changed.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section" aria-labelledby="output-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Examples</p>
+      <h2 id="output-title">Real commands, real output</h2>
+      <p>From the sample states in <code>examples/</code>, which hold made-up values.</p>
+    </div>
+    <div class="outputs">
+      <figure class="console block wide" data-reveal>
+        <figcaption><code>staterekey after-rotation.tfstate --compare before.json</code> (excerpt)</figcaption>
+        <pre tabindex="0"><code>## `aws_iam_access_key`
+
+- <span class="g">[x]</span> `aws_iam_access_key.ci` `secret` <span class="r">`********`</span> (marked sensitive in state, <span class="g">changed</span>)
+- <span class="g">[x]</span> `aws_iam_access_key.ci` `ses_smtp_password_v4` <span class="r">`********`</span> (marked sensitive in state, <span class="g">changed</span>)
+
+## `sentry_key`
+
+No rotation note.
+
+- [ ] `sentry_key.web` `secret` <span class="r">`********`</span> (guess from the name, <span class="y">unchanged</span>)</code></pre>
+      </figure>
+      <figure class="console block" data-reveal>
+        <figcaption><code>--json</code> (excerpt: one of ten secrets)</figcaption>
+        <pre tabindex="0"><code>{
+  "version": 1,
+  "source": "terraform.tfstate",
+  "summary": {
+    "secrets": 10, "items": 7, "resources": 6,
+    "outputs": 1, "guesses": 3
+  },
+  "secrets": [
+    {
+      "address": "aws_db_instance.orders",
+      "kind": "resource",
+      "type": "aws_db_instance",
+      "provider": "hashicorp/aws",
+      "attribute": "password",
+      "detectedBy": "marked",
+      "values": 1,
+      "value": "********"
+    }
+  ]
+}</code></pre>
+      </figure>
+      <div class="card flags" data-reveal>
+        <h3>Flags</h3>
+        <p><code>staterekey [state] [flags]</code></p>
+        <dl>
+          <div><dt><code>--json</code></dt><dd>Print the JSON report only</dd></div>
+          <div><dt><code>--no-guess</code></dt><dd>Leave out guesses</dd></div>
+          <div><dt><code>--check</code></dt><dd>Exit 1 if any secret is listed</dd></div>
+          <div><dt><code>--save-hashes &lt;file&gt;</code></dt><dd>Write salted hashes</dd></div>
+          <div><dt><code>--compare &lt;file&gt;</code></dt><dd>Show which values changed</dd></div>
+          <div><dt><code>--no-color</code></dt><dd>Disable colour</dd></div>
+          <div><dt><code>-h</code>, <code>-v</code></dt><dd>Help and version</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section" aria-labelledby="install-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Use</p>
+      <h2 id="install-title">Nothing to install or configure</h2>
+      <p>Run it on state you own or are allowed to handle.</p>
+    </div>
+    <div class="tabs glass" data-tabs data-reveal>
+      <div class="panel" id="panel-file">
+        <h3>Local file</h3>
+        <p>Without a file name it reads <code>terraform.tfstate</code> in the current directory.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-file">npx staterekey terraform.tfstate</code></pre>
+          <button type="button" class="copy" data-copy="snippet-file" aria-label="Copy the command for a local file">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-tf">
+        <h3>Terraform</h3>
+        <p>Reads the current state from whichever backend is configured.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-tf">terraform state pull | npx staterekey -</code></pre>
+          <button type="button" class="copy" data-copy="snippet-tf" aria-label="Copy the Terraform command">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-tofu">
+        <h3>OpenTofu</h3>
+        <p>Also the way to read an encrypted state, run where its key is configured.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-tofu">tofu state pull | npx staterekey -</code></pre>
+          <button type="button" class="copy" data-copy="snippet-tofu" aria-label="Copy the OpenTofu command">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-show">
+        <h3>show -json</h3>
+        <p>The JSON output of <code>show</code> works too.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-show">terraform show -json | npx staterekey - --json</code></pre>
+          <button type="button" class="copy" data-copy="snippet-show" aria-label="Copy the show command">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap section" aria-labelledby="demo-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Demo</p>
+      <h2 id="demo-title">Watch it run</h2>
+    </div>
+    <div class="video ring" data-reveal>
+      <video controls muted playsinline preload="metadata" poster="poster.jpg?v=1" width="1920" height="1080">
+        <source src="demo.mp4?v=1" type="video/mp4">
+        <p>Your browser cannot play this video. <a href="demo.mp4?v=1">Download the demo (MP4)</a>.</p>
+      </video>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap section narrow" aria-labelledby="faq-title">
+    <div class="head" data-reveal>
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-title">Common questions</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details><summary>Does it print or send my secrets?</summary><p>No. Values are printed as <code>********</code>, without length or first characters, and error messages never quote the state. It makes no network connection.</p></details>
+      <details><summary>Can I share the report?</summary><p>It has no values, but it shows where your secrets are. Treat it as internal.</p></details>
+      <details><summary>What is in the hash file?</summary><p>Only written with <code>--save-hashes</code>: one scrypt hash with its own random salt per value. A strong value cannot be recovered from it, but a short or common password can be guessed. Keep the file private and delete it afterwards.</p></details>
+      <details><summary>Will it find every secret?</summary><p>No tool can promise that. A secret that is not marked, has an unusual name and no recognisable content is not found. Base64 text is not decoded.</p></details>
+      <details><summary>Does it look at old state versions?</summary><p>No, it reads one state. Older versions in your backend still hold the old values, so check those too, along with workspace variables and CI credentials.</p></details>
+      <details><summary>Why is one password listed twice?</summary><p>Because it is in state twice, for example in <code>random_password</code> and in the database that uses it. Each place is listed.</p></details>
+      <details><summary>Can it read encrypted OpenTofu state?</summary><p>Not directly. Run <code>tofu state pull</code> where the key is configured and pipe the result.</p></details>
+      <details><summary>Has it been tested on real states?</summary><p>The tests use states written by hand from the documented structure in the Terraform and OpenTofu sources. A CI job that creates real ones is in the repository. The README says whether it has run.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="ring cta" data-reveal>
+      <div class="cta-inner">
+        <h2 id="cta-title">Know the list before you need it.</h2>
+        <p>Run it on one state today. If it misses something, a small state with made-up values makes a good bug report.</p>
+        <div class="console compact">
+          <pre tabindex="0"><code id="cta-command">terraform state pull | npx staterekey -</code></pre>
+          <button type="button" class="copy" data-copy="cta-command" aria-label="Copy the command">Copy</button>
+        </div>
+        <p class="actions">
+          <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/staterekey">View on GitHub</a>
+          <a class="button magnetic" href="https://github.com/UjwalAKrishna/staterekey/issues">Report an issue</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>staterekey is released under the <a href="https://github.com/UjwalAKrishna/staterekey/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/staterekey">GitHub</a></li>
+      <li><a href="https://www.npmjs.com/package/staterekey">npm</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/staterekey/issues">Issues</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/staterekey/releases">Releases</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/staterekey#readme">Documentation</a></li>
+    </ul>
+  </div>
+</footer>
+<p id="status" class="visually-hidden" role="status"></p>
+</body>
+</html>
